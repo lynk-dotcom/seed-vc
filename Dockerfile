@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
 COPY . .
 
 # Expose application port
-EXPOSE 7860
+EXPOSE 8080
 
 # Start application
 CMD ["python", "app.py", "--enable-v1"]
