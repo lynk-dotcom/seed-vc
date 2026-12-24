@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seed-VC · Voice & Style Conversion</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface-2: #232734;
+            --border: #2e3345;
+            --text: #e8eaf0;
+            --text-muted: #8b92a8;
+            --accent: #6c5ce7;
+            --accent-2: #a29bfe;
+            --success: #00cec9;
+            --error: #ff7675;
+            --radius: 14px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .app { width: 100%; max-width: 860px; }
+
+        /* Header */
+        .header { text-align: center; margin-bottom: 36px; }
+        .header h1 {
+            font-size: 2rem; font-weight: 700; letter-spacing: -0.5px;
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+        }
+        .header h1 i { color: var(--accent-2); }
+        .header p { color: var(--text-muted); margin-top: 8px; font-size: 0.95rem; }
+
+        /* Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+        .card-title {
+            font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.2px;
+            color: var(--text-muted); margin-bottom: 18px; font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .card-title i { color: var(--accent-2); }
+
+        /* Audio input row */
+        .audio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 600px) { .audio-row { grid-template-columns: 1fr; } }
+
+        .audio-slot { position: relative; }
+        .audio-slot label {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.85rem; font-weight: 600; margin-bottom: 10px;
+            color: var(--text);
+        }
+        .audio-slot label i { color: var(--accent-2); width: 16px; text-align: center; }
+
+        .drop-zone {
+            border: 1.5px dashed var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            transition: border-color 0.2s, background 0.2s;
+            cursor: pointer;
+            background: var(--surface-2);
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(108, 92, 231, 0.08);
+        }
+        .drop-zone i { font-size: 1.6rem; color: var(--text-muted); margin-bottom: 6px; display: block; }
+        .drop-zone span { font-size: 0.82rem; color: var(--text-muted); }
+        .drop-zone input[type="file"] { display: none; }
+
+        .file-meta {
+            display: none; margin-top: 10px; font-size: 0.82rem; color: var(--success);
+            align-items: center; gap: 6px;
+        }
+        .file-meta.visible { display: flex; }
+
+        /* Example buttons */
+        .examples { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+        .example-btn {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            display: inline-flex; align-items: center; gap: 7px;
+            transition: all 0.2s;
+        }
+        .example-btn:hover { border-color: var(--accent); background: rgba(108, 92, 231, 0.12); }
+        .example-btn i { color: var(--accent-2); font-size: 0.8rem; }
+
+        /* Sliders */
+        .slider-group { margin-top: 20px; }
+        .slider-row { margin-bottom: 16px; }
+        .slider-row:last-child { margin-bottom: 0; }
+        .slider-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 6px; font-size: 0.85rem;
+        }
+        .slider-header label { font-weight: 600; display: flex; align-items: center; gap: 7px; }
+        .slider-header label i { color: var(--accent-2); width: 16px; text-align: center; }
+        .slider-value {
+            background: var(--surface-2); padding: 2px 10px; border-radius: 6px;
+            font-size: 0.78rem; font-weight: 600; color: var(--accent-2);
+            font-variant-numeric: tabular-nums;
+        }
+        input[type="range"] {
+            width: 100%; height: 5px; -webkit-appearance: none;
+            background: var(--border); border-radius: 4px; outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 16px; height: 16px;
+            background: var(--accent); border-radius: 50%; cursor: pointer;
+            border: 2px solid var(--surface);
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
+        /* Checkboxes */
+        .checkbox-row {
+            display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px;
+        }
+        .checkbox-item {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.85rem; cursor: pointer;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer;
+        }
+        .checkbox-item i { color: var(--accent-2); font-size: 0.82rem; }
+
+        /* Convert button */
+        .convert-btn {
+            width: 100%; margin-top: 24px;
+            background: linear-gradient(135deg, var(--accent), #8b7cf7);
+            color: #fff; border: none; border-radius: 10px;
+            padding: 14px; font-size: 1rem; font-weight: 700;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        .convert-btn:hover { opacity: 0.92; }
+        .convert-btn:active { transform: scale(0.99); }
+        .convert-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* Output area */
+        .output-card { display: none; }
+        .output-card.visible { display: block; }
+        .status-bar {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.85rem; padding: 12px 16px;
+            background: var(--surface-2); border-radius: 10px;
+            margin-bottom: 16px;
+        }
+        .status-bar i { font-size: 1rem; }
+        .status-bar.connecting i { color: var(--accent-2); }
+        .status-bar.converting i { color: var(--accent-2); animation: spin 1s linear infinite; }
+        .status-bar.done i { color: var(--success); }
+        .status-bar.error i { color: var(--error); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        audio {
+            width: 100%; height: 44px; border-radius: 10px;
+            background: var(--surface-2);
+        }
+        audio::-webkit-media-controls-panel { background: var(--surface-2); }
+
+        .footer {
+            text-align: center; margin-top: 28px; font-size: 0.8rem; color: var(--text-muted);
+        }
+        .footer a { color: var(--accent-2); text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="app">
+
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="fa-solid fa-microphone-lines"></i> Seed-VC</h1>
+        <p>Zero-shot voice &amp; style conversion with in-context learning</p>
+    </div>
+
+    <!-- Inputs Card -->
+    <div class="card">
+        <div class="card-title"><i class="fa-solid fa-waveform"></i> Audio Inputs</div>
+
+        <!-- Audio Slots -->
+        <div class="audio-row">
+            <div class="audio-slot">
+                <label><i class="fa-solid fa-file-audio"></i> Source Audio</label>
+                <div class="drop-zone" id="sourceDrop">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Click or drag audio here</span>
+                    <input type="file" id="sourceInput" accept="audio/*">
+                </div>
+                <div class="file-meta" id="sourceMeta">
+                    <i class="fa-solid fa-circle-check"></i> <span id="sourceName"></span>
+                </div>
+            </div>
+            <div class="audio-slot">
+                <label><i class="fa-solid fa-file-audio"></i> Reference Audio</label>
+                <div class="drop-zone" id="targetDrop">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Click or drag audio here</span>
+                    <input type="file" id="targetInput" accept="audio/*">
+                </div>
+                <div class="file-meta" id="targetMeta">
+                    <i class="fa-solid fa-circle-check"></i> <span id="targetName"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Examples -->
+        <div class="slider-group">
+            <div class="card-title" style="margin-bottom: 10px;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Try an Example
+            </div>
+            <div class="examples">
+                <button class="example-btn" onclick="loadExample('yae','dingzhen')">
+                    <i class="fa-solid fa-play"></i> Yae → Dingzhen
+                </button>
+                <button class="example-btn" onclick="loadExample('jay','azuma')">
+                    <i class="fa-solid fa-play"></i> Jay → Azuma
+                </button>
+                <button class="example-btn" onclick="loadExample('see_you_again','teio')">
+                    <i class="fa-solid fa-play"></i> See You Again → Teio
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parameters Card -->
+    <div class="card">
+        <div class="card-title"><i class="fa-solid fa-sliders"></i> Conversion Parameters</div>
+
+        <div class="slider-row">
+            <div class="slider-header">
+                <label><i class="fa-solid fa-gauge-high"></i> Diffusion Steps</label>
+                <span class="slider-value" id="stepsVal">30</span>
+            </div>
+            <input type="range" id="steps" min="1" max="200" value="30">
+        </div>
+
+        <div class="slider-row">
+            <div class="slider-header">
+                <label><i class="fa-solid fa-arrows-up-down"></i> Length Adjust</label>
+                <span class="slider-value" id="lengthVal">1.0</span>
+            </div>
+            <input type="range" id="length" min="0.5" max="2.0" step="0.1" value="1.0">
+        </div>
+
+        <div class="slider-row">
+            <div class="slider-header">
+                <label><i class="fa-solid fa-ear-listen"></i> Similarity CFG Rate</label>
+                <span class="slider-value" id="simVal">0.7</span>
+            </div>
+            <input type="range" id="similarity" min="0.0" max="1.0" step="0.1" value="0.7">
+        </div>
+
+        <div class="checkbox-row">
+            <label class="checkbox-item">
+                <input type="checkbox" id="convertStyle">
+                <i class="fa-solid fa-masks-theater"></i> Convert Style / Emotion
+            </label>
+            <label class="checkbox-item">
+                <input type="checkbox" id="anonymizationOnly">
+                <i class="fa-solid fa-user-secret"></i> Anonymization Only
+            </label>
+        </div>
+
+        <button class="convert-btn" id="convertBtn" onclick="startConversion()">
+            <i class="fa-solid fa-bolt"></i> Convert Voice
+        </button>
+    </div>
+
+    <!-- Output Card -->
+    <div class="card output-card" id="outputCard">
+        <div class="card-title"><i class="fa-solid fa-headphones"></i> Output</div>
+        <div class="status-bar" id="statusBar">
+            <i class="fa-solid fa-circle-notch"></i>
+            <span id="statusText">Connecting…</span>
+        </div>
+        <audio id="player" controls></audio>
+    </div>
+
+    <div class="footer">
+        Powered by <a href="https://github.com/Plachtaa/seed-vc" target="_blank">Seed-VC</a> · Built with lynkio
+    </div>
+</div>
+
+<script src="/lynkio/client.js"></script>
+<script>
+    const client = new LynkClient("ws://" + window.location.host);
+    const outputCard = document.getElementById("outputCard");
+    const statusBar = document.getElementById("statusBar");
+    const statusText = document.getElementById("statusText");
+    const player = document.getElementById("player");
+    const convertBtn = document.getElementById("convertBtn");
+
+    let audioChunks = [];
+
+    // ── WebSocket lifecycle ──
+    client.on("connected", () => setStatus("done", "Connected", "fa-solid fa-circle-check"));
+    client.connect();
+
+    client.on("audio_chunk", (msg) => {
+        const binary = atob(msg.data);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        audioChunks.push(bytes);
+        playStream();
+    });
+
+    client.on("done", () => {
+        setStatus("done", "Conversion complete", "fa-solid fa-circle-check");
+        convertBtn.disabled = false;
+    });
+
+    client.on("error", (msg) => {
+        setStatus("error", "Error: " + msg.message, "fa-solid fa-circle-exclamation");
+        convertBtn.disabled = false;
+    });
+
+    function playStream() {
+        const blob = new Blob(audioChunks, { type: "audio/wav" });
+        player.src = URL.createObjectURL(blob);
+        player.play().catch(() => {});
+    }
+
+    function setStatus(cls, text, icon) {
+        statusBar.className = "status-bar " + cls;
+        statusText.textContent = text;
+        statusBar.querySelector("i").className = icon;
+    }
+
+    // ── Slider bindings ──
+    const bind = (id, out, fmt = v => v) => {
+        const el = document.getElementById(id);
+        const o = document.getElementById(out);
+        el.oninput = () => o.textContent = fmt(el.value);
+    };
+    bind("steps", "stepsVal");
+    bind("length", "lengthVal", v => parseFloat(v).toFixed(1));
+    bind("similarity", "simVal", v => parseFloat(v).toFixed(1));
+
+    // ── File handling ──
+    const sourceInput = document.getElementById("sourceInput");
+    const targetInput = document.getElementById("targetInput");
+    const sourceMeta = document.getElementById("sourceMeta");
+    const targetMeta = document.getElementById("targetMeta");
+
+    function bindFileInput(input, meta, nameEl) {
+        input.onchange = () => {
+            if (input.files[0]) {
+                meta.classList.add("visible");
+                nameEl.textContent = input.files[0].name;
+            }
+        };
+    }
+    bindFileInput(sourceInput, sourceMeta, document.getElementById("sourceName"));
+    bindFileInput(targetInput, targetMeta, document.getElementById("targetName"));
+
+    // Drop zones
+    ["sourceDrop", "targetDrop"].forEach(id => {
+        const zone = document.getElementById(id);
+        zone.ondragover = e => { e.preventDefault(); zone.classList.add("dragover"); };
+        zone.ondragleave = () => zone.classList.remove("dragover");
+        zone.ondrop = e => {
+            e.preventDefault();
+            zone.classList.remove("dragover");
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                const inp = zone.querySelector("input");
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                inp.files = dt.files;
+                inp.dispatchEvent(new Event("change"));
+            }
+        };
+    });
+
+    // ── Example voice loader ──
+    async function loadExample(sourceKey, refKey) {
+        const sourceUrl = `/examples/source/${sourceKey}_0.wav`;
+        const refUrl = `/examples/reference/${refKey}_0.wav`;
+
+        try {
+            const [sBlob, rBlob] = await Promise.all([
+                fetch(sourceUrl).then(r => r.blob()),
+                fetch(refUrl).then(r => r.blob())
+            ]);
+            setInputFile(sourceInput, new File([sBlob], `${sourceKey}_0.wav`, { type: "audio/wav" }));
+            setInputFile(targetInput, new File([rBlob], `${refKey}_0.wav`, { type: "audio/wav" }));
+            sourceMeta.classList.add("visible");
+            sourceName.textContent = `${sourceKey}_0.wav`;
+            targetMeta.classList.add("visible");
+            targetName.textContent = `${refKey}_0.wav`;
+        } catch (e) {
+            alert("Could not load example audio. Ensure the /examples static route is configured.");
+        }
+    }
+
+    function setInputFile(input, file) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        input.dispatchEvent(new Event("change"));
+    }
+
+    // ── Convert ──
+    async function startConversion() {
+        const sourceFile = sourceInput.files[0];
+        const targetFile = targetInput.files[0];
+        if (!sourceFile || !targetFile) {
+            alert("Please select both source and reference audio.");
+            return;
+        }
+
+        convertBtn.disabled = true;
+        outputCard.classList.add("visible");
+        audioChunks = [];
+        player.src = "";
+        setStatus("converting", "Converting…", "fa-solid fa-circle-notch");
+
+        const [sB64, tB64] = await Promise.all([
+            fileToBase64(sourceFile),
+            fileToBase64(targetFile)
+        ]);
+
+        client.emit("convert_v2", {
+            source_audio: sB64,
+            target_audio: tB64,
+            params: {
+                diffusion_steps: parseInt(document.getElementById("steps").value),
+                length_adjust: parseFloat(document.getElementById("length").value),
+                similarity_cfg_rate: parseFloat(document.getElementById("similarity").value),
+                convert_style: document.getElementById("convertStyle").checked,
+                anonymization_only: document.getElementById("anonymizationOnly").checked
+            }
+        });
+    }
+
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+</script>
+</body>
+</html>
