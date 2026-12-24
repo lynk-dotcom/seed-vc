@@ -10,7 +10,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy requirements
-COPY requirements-cpu.txt .
+COPY requirements.txt .
 
 # Install Python dependencies
 RUN pip install --no-cache-dir --upgrade pip && \
@@ -23,4 +23,4 @@ COPY . .
 EXPOSE 8080
 
 # Start application
-CMD ["python", "lynkio_app.py", "--enable-v1"]
+CMD ["python", "lynkapp.py", "--enable-v1"]
