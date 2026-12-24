@@ -23,4 +23,4 @@ COPY . .
 EXPOSE 8080
 
 # Start application
-CMD ["python", "app.py", "--enable-v1"]
+CMD ["python", "lynkio-app.py", "--enable-v1"]
