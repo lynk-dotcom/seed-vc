@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Seed-VC · Voice & Style Conversion</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <title>Seed-VC · Voice &amp; Style Conversion</title>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <style>
         :root {
             --bg: #0f1117;
@@ -55,15 +56,22 @@
         }
         .card-title i { color: var(--accent-2); }
 
+        /* Model version selector */
+        select {
+            width: 100%; padding: 12px 14px; border-radius: 10px;
+            background: var(--surface-2); color: var(--text);
+            border: 1px solid var(--border); font-size: 0.9rem;
+            cursor: pointer; outline: none;
+        }
+        select:focus { border-color: var(--accent); }
+
         /* Audio input row */
         .audio-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         @media (max-width: 600px) { .audio-row { grid-template-columns: 1fr; } }
 
-        .audio-slot { position: relative; }
         .audio-slot label {
             display: flex; align-items: center; gap: 8px;
             font-size: 0.85rem; font-weight: 600; margin-bottom: 10px;
-            color: var(--text);
         }
         .audio-slot label i { color: var(--accent-2); width: 16px; text-align: center; }
 
@@ -90,7 +98,7 @@
         }
         .file-meta.visible { display: flex; }
 
-        /* Example buttons */
+        /* Examples */
         .examples { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
         .example-btn {
             background: var(--surface-2);
@@ -107,7 +115,6 @@
         .example-btn i { color: var(--accent-2); font-size: 0.8rem; }
 
         /* Sliders */
-        .slider-group { margin-top: 20px; }
         .slider-row { margin-bottom: 16px; }
         .slider-row:last-child { margin-bottom: 0; }
         .slider-header {
@@ -133,13 +140,8 @@
         }
 
         /* Checkboxes */
-        .checkbox-row {
-            display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px;
-        }
-        .checkbox-item {
-            display: flex; align-items: center; gap: 8px;
-            font-size: 0.85rem; cursor: pointer;
-        }
+        .checkbox-row { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; }
+        .checkbox-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer; }
         .checkbox-item input[type="checkbox"] {
             width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer;
         }
@@ -158,7 +160,7 @@
         .convert-btn:active { transform: scale(0.99); }
         .convert-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        /* Output area */
+        /* Output */
         .output-card { display: none; }
         .output-card.visible { display: block; }
         .status-bar {
@@ -174,10 +176,7 @@
         .status-bar.error i { color: var(--error); }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        audio {
-            width: 100%; height: 44px; border-radius: 10px;
-            background: var(--surface-2);
-        }
+        audio { width: 100%; height: 44px; border-radius: 10px; background: var(--surface-2); }
         audio::-webkit-media-controls-panel { background: var(--surface-2); }
 
         .footer {
@@ -195,11 +194,19 @@
         <p>Zero-shot voice &amp; style conversion with in-context learning</p>
     </div>
 
-    <!-- Inputs Card -->
+    <!-- Version selector -->
+    <div class="card">
+        <div class="card-title"><i class="fa-solid fa-layer-group"></i> Model Version</div>
+        <select id="modelVersion">
+            <option value="v2">V2 — Voice &amp; Style Conversion</option>
+            <option value="v1">V1 — Voice &amp; Singing Voice Conversion</option>
+        </select>
+    </div>
+
+    <!-- Inputs -->
     <div class="card">
         <div class="card-title"><i class="fa-solid fa-waveform"></i> Audio Inputs</div>
 
-        <!-- Audio Slots -->
         <div class="audio-row">
             <div class="audio-slot">
                 <label><i class="fa-solid fa-file-audio"></i> Source Audio</label>
@@ -209,9 +216,11 @@
                     <input type="file" id="sourceInput" accept="audio/*">
                 </div>
                 <div class="file-meta" id="sourceMeta">
-                    <i class="fa-solid fa-circle-check"></i> <span id="sourceName"></span>
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span id="sourceName"></span>
                 </div>
             </div>
+
             <div class="audio-slot">
                 <label><i class="fa-solid fa-file-audio"></i> Reference Audio</label>
                 <div class="drop-zone" id="targetDrop">
@@ -220,13 +229,14 @@
                     <input type="file" id="targetInput" accept="audio/*">
                 </div>
                 <div class="file-meta" id="targetMeta">
-                    <i class="fa-solid fa-circle-check"></i> <span id="targetName"></span>
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span id="targetName"></span>
                 </div>
             </div>
         </div>
 
         <!-- Examples -->
-        <div class="slider-group">
+        <div class="slider-group" style="margin-top: 24px;">
             <div class="card-title" style="margin-bottom: 10px;">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> Try an Example
             </div>
@@ -244,7 +254,7 @@
         </div>
     </div>
 
-    <!-- Parameters Card -->
+    <!-- Parameters -->
     <div class="card">
         <div class="card-title"><i class="fa-solid fa-sliders"></i> Conversion Parameters</div>
 
@@ -264,23 +274,46 @@
             <input type="range" id="length" min="0.5" max="2.0" step="0.1" value="1.0">
         </div>
 
-        <div class="slider-row">
-            <div class="slider-header">
-                <label><i class="fa-solid fa-ear-listen"></i> Similarity CFG Rate</label>
-                <span class="slider-value" id="simVal">0.7</span>
+        <!-- V2-only parameters -->
+        <div id="v2Params">
+            <div class="slider-row">
+                <div class="slider-header">
+                    <label><i class="fa-solid fa-ear-listen"></i> Similarity CFG Rate</label>
+                    <span class="slider-value" id="simVal">0.7</span>
+                </div>
+                <input type="range" id="similarity" min="0.0" max="1.0" step="0.1" value="0.7">
             </div>
-            <input type="range" id="similarity" min="0.0" max="1.0" step="0.1" value="0.7">
+            <div class="checkbox-row">
+                <label class="checkbox-item">
+                    <input type="checkbox" id="convertStyle">
+                    <i class="fa-solid fa-masks-theater"></i> Convert Style / Emotion
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" id="anonymizationOnly">
+                    <i class="fa-solid fa-user-secret"></i> Anonymization Only
+                </label>
+            </div>
         </div>
 
-        <div class="checkbox-row">
-            <label class="checkbox-item">
-                <input type="checkbox" id="convertStyle">
-                <i class="fa-solid fa-masks-theater"></i> Convert Style / Emotion
-            </label>
-            <label class="checkbox-item">
-                <input type="checkbox" id="anonymizationOnly">
-                <i class="fa-solid fa-user-secret"></i> Anonymization Only
-            </label>
+        <!-- V1-only parameters -->
+        <div id="v1Params" style="display: none;">
+            <div class="checkbox-row">
+                <label class="checkbox-item">
+                    <input type="checkbox" id="f0Condition">
+                    <i class="fa-solid fa-music"></i> F0 Conditioned (required for singing)
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" id="autoF0Adjust" checked>
+                    <i class="fa-solid fa-sliders"></i> Auto F0 Adjust
+                </label>
+            </div>
+            <div class="slider-row" style="margin-top: 16px;">
+                <div class="slider-header">
+                    <label><i class="fa-solid fa-arrow-up-9-1"></i> Pitch Shift (semitones)</label>
+                    <span class="slider-value" id="pitchVal">0</span>
+                </div>
+                <input type="range" id="pitch" min="-24" max="24" step="1" value="0">
+            </div>
         </div>
 
         <button class="convert-btn" id="convertBtn" onclick="startConversion()">
@@ -288,7 +321,7 @@
         </button>
     </div>
 
-    <!-- Output Card -->
+    <!-- Output -->
     <div class="card output-card" id="outputCard">
         <div class="card-title"><i class="fa-solid fa-headphones"></i> Output</div>
         <div class="status-bar" id="statusBar">
@@ -299,12 +332,14 @@
     </div>
 
     <div class="footer">
-        Powered by <a href="https://github.com/Plachtaa/seed-vc" target="_blank">Seed-VC</a> · Built with lynkio
+        Powered by <a href="https://github.com/Plachtaa/seed-vc" target="_blank">Seed-VC</a>
+        · Built with lynkio
     </div>
 </div>
 
 <script src="/lynkio/client.js"></script>
 <script>
+    // ── WebSocket client ──
     const client = new LynkClient("ws://" + window.location.host);
     const outputCard = document.getElementById("outputCard");
     const statusBar = document.getElementById("statusBar");
@@ -314,8 +349,8 @@
 
     let audioChunks = [];
 
-    // ── WebSocket lifecycle ──
-    client.on("connected", () => setStatus("done", "Connected", "fa-solid fa-circle-check"));
+    client.on("connected", () =>
+        setStatus("done", "Connected", "fa-solid fa-circle-check"));
     client.connect();
 
     client.on("audio_chunk", (msg) => {
@@ -348,6 +383,13 @@
         statusBar.querySelector("i").className = icon;
     }
 
+    // ── Version toggle: show/hide V1 vs V2 params ──
+    document.getElementById("modelVersion").onchange = function () {
+        const isV1 = this.value === "v1";
+        document.getElementById("v2Params").style.display = isV1 ? "none" : "block";
+        document.getElementById("v1Params").style.display = isV1 ? "block" : "none";
+    };
+
     // ── Slider bindings ──
     const bind = (id, out, fmt = v => v) => {
         const el = document.getElementById(id);
@@ -357,6 +399,7 @@
     bind("steps", "stepsVal");
     bind("length", "lengthVal", v => parseFloat(v).toFixed(1));
     bind("similarity", "simVal", v => parseFloat(v).toFixed(1));
+    bind("pitch", "pitchVal");
 
     // ── File handling ──
     const sourceInput = document.getElementById("sourceInput");
@@ -398,7 +441,6 @@
     async function loadExample(sourceKey, refKey) {
         const sourceUrl = `/examples/source/${sourceKey}_0.wav`;
         const refUrl = `/examples/reference/${refKey}_0.wav`;
-
         try {
             const [sBlob, rBlob] = await Promise.all([
                 fetch(sourceUrl).then(r => r.blob()),
@@ -431,6 +473,8 @@
             return;
         }
 
+        const version = document.getElementById("modelVersion").value;
+
         convertBtn.disabled = true;
         outputCard.classList.add("visible");
         audioChunks = [];
@@ -442,16 +486,25 @@
             fileToBase64(targetFile)
         ]);
 
-        client.emit("convert_v2", {
+        const params = version === "v1" ? {
+            diffusion_steps: parseInt(document.getElementById("steps").value),
+            length_adjust: parseFloat(document.getElementById("length").value),
+            inference_cfg_rate: 0.7,
+            f0_condition: document.getElementById("f0Condition").checked,
+            auto_f0_adjust: document.getElementById("autoF0Adjust").checked,
+            pitch_shift: parseInt(document.getElementById("pitch").value),
+        } : {
+            diffusion_steps: parseInt(document.getElementById("steps").value),
+            length_adjust: parseFloat(document.getElementById("length").value),
+            similarity_cfg_rate: parseFloat(document.getElementById("similarity").value),
+            convert_style: document.getElementById("convertStyle").checked,
+            anonymization_only: document.getElementById("anonymizationOnly").checked,
+        };
+
+        client.emit(version === "v1" ? "convert_v1" : "convert_v2", {
             source_audio: sB64,
             target_audio: tB64,
-            params: {
-                diffusion_steps: parseInt(document.getElementById("steps").value),
-                length_adjust: parseFloat(document.getElementById("length").value),
-                similarity_cfg_rate: parseFloat(document.getElementById("similarity").value),
-                convert_style: document.getElementById("convertStyle").checked,
-                anonymization_only: document.getElementById("anonymizationOnly").checked
-            }
+            params: params,
         });
     }
 
