@@ -23,4 +23,4 @@ COPY . .
 EXPOSE 7860
 
 # Start application
-CMD ["python", "app.py"]
+CMD ["python", "app.py", "--enable-v2"]
